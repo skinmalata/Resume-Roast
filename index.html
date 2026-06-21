@@ -67,8 +67,12 @@
 
     <!-- TAB 1: ROAST -->
     <div class="tab-content active" id="tab-roast">
-        <label class="label">Paste your resume:</label>
-        <textarea id="resume-input" rows="8" placeholder="Paste your resume text here... Include your summary, experience, education, and skills."></textarea>
+        <label class="label">Upload or paste your resume:</label>
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <input type="file" id="resume-file" accept=".txt,.pdf,.docx" style="flex:1;background:#1a1a2e;border:1px solid #2d2d4a;border-radius:10px;padding:12px;color:#e0e0e0;font-size:13px;">
+            <button id="clear-roast-file" style="background:#2d2d4a;border:none;border-radius:10px;padding:8px 16px;color:#888;cursor:pointer;font-size:13px;">✕</button>
+        </div>
+        <textarea id="resume-input" rows="8" placeholder="Or paste your resume text here... Include your summary, experience, education, and skills."></textarea>
         <button class="btn btn-primary" id="roast-btn">🔥 Roast Me</button>
         <div class="spinner" id="roast-spinner">
             <div class="spinner-dot"></div><div class="spinner-dot"></div><div class="spinner-dot"></div>
@@ -79,8 +83,12 @@
 
     <!-- TAB 2: FORMAT -->
     <div class="tab-content" id="tab-format">
-        <label class="label">Paste your messy resume:</label>
-        <textarea id="format-input" rows="6" placeholder="Paste your resume text here..."></textarea>
+        <label class="label">Upload or paste your resume:</label>
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <input type="file" id="format-file" accept=".txt,.pdf,.docx" style="flex:1;background:#1a1a2e;border:1px solid #2d2d4a;border-radius:10px;padding:12px;color:#e0e0e0;font-size:13px;">
+            <button id="clear-format-file" style="background:#2d2d4a;border:none;border-radius:10px;padding:8px 16px;color:#888;cursor:pointer;font-size:13px;">✕</button>
+        </div>
+        <textarea id="format-input" rows="6" placeholder="Or paste your resume text here..."></textarea>
         <label class="label">Choose a template:</label>
         <select id="template-select">
             <option>Professional (Standard)</option>
@@ -100,7 +108,11 @@
         <label class="label">Job URL or paste job description:</label>
         <input type="text" id="job-input" placeholder="https://linkedin.com/jobs/... or paste description">
         <label class="label">Your resume:</label>
-        <textarea id="match-resume-input" rows="5" placeholder="Paste your resume here..."></textarea>
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <input type="file" id="match-file" accept=".txt,.pdf,.docx" style="flex:1;background:#1a1a2e;border:1px solid #2d2d4a;border-radius:10px;padding:12px;color:#e0e0e0;font-size:13px;">
+            <button id="clear-match-file" style="background:#2d2d4a;border:none;border-radius:10px;padding:8px 16px;color:#888;cursor:pointer;font-size:13px;">✕</button>
+        </div>
+        <textarea id="match-resume-input" rows="5" placeholder="Or paste your resume here..."></textarea>
         <button class="btn btn-primary" id="match-btn">🎯 Tailor My Resume</button>
         <div class="spinner" id="match-spinner">
             <div class="spinner-dot"></div><div class="spinner-dot"></div><div class="spinner-dot"></div>
@@ -113,8 +125,60 @@
     <div class="footer">Built for Hack the Pulse 2026</div>
 </div>
 
-<script>
-    const critiques = {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        async function readFileContent(file) {
+            if (file.name.endsWith('.txt')) {
+                return await file.text();
+            } else if (file.name.endsWith('.pdf')) {
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                let fullText = '';
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const page = await pdf.getPage(i);
+                    const content = await page.getTextContent();
+                    fullText += content.items.map(item => item.str).join(' ') + '\n';
+                }
+                return fullText;
+            } else if (file.name.endsWith('.docx')) {
+                const arrayBuffer = await file.arrayBuffer();
+                const result = await mammoth.extractRawText({ arrayBuffer });
+                return result.value;
+            }
+            throw new Error('Unsupported file type');
+        }
+
+        function setupFileUpload(fileInputId, textareaId, clearBtnId) {
+            const fileInput = document.getElementById(fileInputId);
+            const textarea = document.getElementById(textareaId);
+            const clearBtn = document.getElementById(clearBtnId);
+
+            fileInput.addEventListener('change', async function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                textarea.placeholder = 'Reading file...';
+                try {
+                    const text = await readFileContent(file);
+                    textarea.value = text;
+                    textarea.placeholder = 'Or paste your resume text here...';
+                } catch (err) {
+                    textarea.placeholder = 'Error reading file. Try pasting manually.';
+                    console.error(err);
+                }
+            });
+
+            if (clearBtn) {
+                clearBtn.addEventListener('click', function() {
+                    fileInput.value = '';
+                    textarea.value = '';
+                });
+            }
+        }
+
+        const critiques = {
         weak: {
             score: 3, grade: "D",
             roast: "This resume is a napkin written by a distracted toddler. Your summary says 'hardworking' but your bullet points say 'I gave up.' The good news? There's nowhere to go but up.",
@@ -254,6 +318,10 @@
             document.getElementById('tab-' + this.dataset.tab).classList.add('active');
         });
     });
+
+    setupFileUpload('resume-file', 'resume-input', 'clear-roast-file');
+    setupFileUpload('format-file', 'format-input', 'clear-format-file');
+    setupFileUpload('match-file', 'match-resume-input', 'clear-match-file');
 </script>
 </body>
 </html>
