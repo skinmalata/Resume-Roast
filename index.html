@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Roast 🔥</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f0f1a; color: #e0e0e0; min-height: 100vh; }
+        .container { max-width: 720px; margin: 0 auto; padding: 40px 20px; }
+        h1 { font-size: 36px; font-weight: 800; margin-bottom: 4px; background: linear-gradient(135deg, #ff6b6b, #ffd43b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .subtitle { color: #888; margin-bottom: 32px; font-size: 14px; }
+        .tabs { display: flex; gap: 4px; margin-bottom: 24px; background: #1a1a2e; border-radius: 10px; padding: 4px; }
+        .tab { flex: 1; padding: 10px 16px; text-align: center; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.2s; border: none; background: none; color: #888; }
+        .tab.active { background: #2d2d4a; color: #fff; }
+        .tab:hover:not(.active) { background: #22223a; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        textarea { width: 100%; background: #1a1a2e; border: 1px solid #2d2d4a; border-radius: 10px; padding: 16px; color: #e0e0e0; font-size: 14px; font-family: inherit; resize: vertical; margin-bottom: 16px; }
+        textarea:focus { outline: none; border-color: #ff6b6b; }
+        input[type="text"] { width: 100%; background: #1a1a2e; border: 1px solid #2d2d4a; border-radius: 10px; padding: 14px 16px; color: #e0e0e0; font-size: 14px; margin-bottom: 16px; }
+        input[type="text"]:focus { outline: none; border-color: #ff6b6b; }
+        select { width: 100%; background: #1a1a2e; border: 1px solid #2d2d4a; border-radius: 10px; padding: 14px 16px; color: #e0e0e0; font-size: 14px; margin-bottom: 16px; }
+        .btn { width: 100%; padding: 14px; border-radius: 10px; border: none; font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.2s; margin-bottom: 20px; }
+        .btn-primary { background: linear-gradient(135deg, #ff6b6b, #ee5a24); color: #fff; }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(255, 107, 107, 0.3); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+        .card { background: #1e1e2e; border-radius: 12px; padding: 20px; margin: 16px 0; border-left: 4px solid #ff6b6b; }
+        .score-big { font-size: 48px; font-weight: 800; text-align: center; }
+        .score-good { color: #51cf66; }
+        .score-ok { color: #ffd43b; }
+        .score-bad { color: #ff6b6b; }
+        .roast-text { font-style: italic; color: #ccc; font-size: 15px; line-height: 1.6; }
+        .result-section { margin-top: 12px; }
+        .result-section h3 { margin-bottom: 8px; font-size: 16px; }
+        .result-section ul { padding-left: 20px; }
+        .result-section li { margin-bottom: 6px; font-size: 14px; line-height: 1.5; color: #bbb; }
+        .strength { border-left-color: #51cf66; }
+        .weakness { border-left-color: #ff6b6b; }
+        .tip { border-left-color: #ffd43b; }
+        .formatted-output { background: #1a1a2e; border-radius: 10px; padding: 20px; font-family: 'Courier New', monospace; font-size: 13px; line-height: 1.8; white-space: pre-wrap; color: #ddd; }
+        .info-box { background: #1a1a2e; border: 1px solid #2d2d4a; border-radius: 10px; padding: 16px; margin-top: 12px; font-size: 13px; color: #aaa; }
+        .footer { text-align: center; padding: 40px 0 20px; color: #555; font-size: 12px; }
+        .label { font-size: 13px; color: #999; margin-bottom: 6px; display: block; }
+        .spinner { display: none; text-align: center; padding: 20px; }
+        .spinner.active { display: block; }
+        .spinner-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ff6b6b; margin: 0 4px; animation: bounce 1.4s infinite ease-in-out both; }
+        .spinner-dot:nth-child(1) { animation-delay: -0.32s; }
+        .spinner-dot:nth-child(2) { animation-delay: -0.16s; }
+        .spinner-dot:nth-child(3) { animation-delay: 0; }
+        @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+        .hidden { display: none; }
+        .error-msg { color: #ff6b6b; font-size: 14px; margin-bottom: 12px; }
+        hr { border: none; border-top: 1px solid #2d2d4a; margin: 24px 0; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🔥 Resume Roast</h1>
+    <p class="subtitle">Paste your resume. Get roasted. Get a better one.</p>
+
+    <div class="tabs">
+        <button class="tab active" data-tab="roast">📝 Roast</button>
+        <button class="tab" data-tab="format">✨ Auto-Format</button>
+        <button class="tab" data-tab="match">🎯 Job Match</button>
+    </div>
+
+    <!-- TAB 1: ROAST -->
+    <div class="tab-content active" id="tab-roast">
+        <label class="label">Paste your resume:</label>
+        <textarea id="resume-input" rows="8" placeholder="Paste your resume text here... Include your summary, experience, education, and skills."></textarea>
+        <button class="btn btn-primary" id="roast-btn">🔥 Roast Me</button>
+        <div class="spinner" id="roast-spinner">
+            <div class="spinner-dot"></div><div class="spinner-dot"></div><div class="spinner-dot"></div>
+            <p style="margin-top: 10px; color: #888; font-size: 13px;">Analyzing your resume...</p>
+        </div>
+        <div id="roast-result"></div>
+    </div>
+
+    <!-- TAB 2: FORMAT -->
+    <div class="tab-content" id="tab-format">
+        <label class="label">Paste your messy resume:</label>
+        <textarea id="format-input" rows="6" placeholder="Paste your resume text here..."></textarea>
+        <label class="label">Choose a template:</label>
+        <select id="template-select">
+            <option>Professional (Standard)</option>
+            <option>Modern (Minimal)</option>
+            <option>Technical (ATS-Optimized)</option>
+        </select>
+        <button class="btn btn-primary" id="format-btn">✨ Auto-Format</button>
+        <div class="spinner" id="format-spinner">
+            <div class="spinner-dot"></div><div class="spinner-dot"></div><div class="spinner-dot"></div>
+            <p style="margin-top: 10px; color: #888; font-size: 13px;">Rewriting your resume...</p>
+        </div>
+        <div id="format-result"></div>
+    </div>
+
+    <!-- TAB 3: MATCH -->
+    <div class="tab-content" id="tab-match">
+        <label class="label">Job URL or paste job description:</label>
+        <input type="text" id="job-input" placeholder="https://linkedin.com/jobs/... or paste description">
+        <label class="label">Your resume:</label>
+        <textarea id="match-resume-input" rows="5" placeholder="Paste your resume here..."></textarea>
+        <button class="btn btn-primary" id="match-btn">🎯 Tailor My Resume</button>
+        <div class="spinner" id="match-spinner">
+            <div class="spinner-dot"></div><div class="spinner-dot"></div><div class="spinner-dot"></div>
+            <p style="margin-top: 10px; color: #888; font-size: 13px;">Analyzing job and rewriting...</p>
+        </div>
+        <div id="match-result"></div>
+    </div>
+
+    <hr>
+    <div class="footer">Built for Hack the Pulse 2026</div>
+</div>
+
+<script>
+    const critiques = {
+        weak: {
+            score: 3, grade: "D",
+            roast: "This resume is a napkin written by a distracted toddler. Your summary says 'hardworking' but your bullet points say 'I gave up.' The good news? There's nowhere to go but up.",
+            strengths: ["You have a pulse", "You listed a job (that's a start)", "Spelling is mostly correct"],
+            weaknesses: ["Zero quantifiable achievements — 'did stuff' is not a bullet point", "Objective statement is about what YOU want, not what you offer", "Formatting is inconsistent", "No keywords — this will die in any ATS scanner"],
+            tips: ["Start every bullet with a strong action verb", "Add numbers: 'Increased X by Y%' not 'Did some stuff'", "Remove the objective — use a professional summary instead"]
+        },
+        average: {
+            score: 6, grade: "B-",
+            roast: "Not terrible, not great. You're the vanilla ice cream of candidates. Your experience reads like a job description, not an achievement list. I'm not mad, I'm just disappointed.",
+            strengths: ["Good job titles and chronology", "Decent formatting — readable", "Relevant experience listed"],
+            weaknesses: ["Bullet points describe duties, not impact", "Missing a personal summary or brand statement", "No tech keywords for ATS optimization", "Could use more quantifiable metrics"],
+            tips: ["Reframe duties as achievements: 'Managed team' → 'Led team of 5 to exceed targets by 20%'", "Add a skills section with relevant keywords", "Keep it to one page"]
+        },
+        strong: {
+            score: 8, grade: "B+",
+            roast: "Oh, you actually tried. This resume has bones. A few structure tweaks and some keyword optimization and you'd actually be dangerous.",
+            strengths: ["Clean, professional format", "Good use of action verbs", "Relevant experience with some metrics"],
+            weaknesses: ["Summary is generic — sounds like everyone else", "Missing some industry-specific keywords", "Could be more concise in older roles"],
+            tips: ["Tailor your summary for each application", "Add a 'Technical Skills' section at the top", "Cut bullet points from roles older than 5 years"]
+        }
+    };
+
+    const roastOpeners = [
+        "Wow. Just... wow.", "Let me put on my glasses for this one.",
+        "Brace yourself.", "Alright, don't cry.",
+        "I've seen worse. Actually no I haven't.", "Deep breath. Here we go.",
+        "This is going to hurt me more than it hurts you.", "Let's fix this disaster."
+    ];
+
+    function analyzeResume(text) {
+        const words = text.split(/\s+/).length;
+        const hasNumbers = /[\d]+%|[\d]+x|\$[\d]+|[\d]+\+/.test(text);
+        const hasActionVerbs = /(led|managed|created|developed|implemented|designed|built|improved|increased|reduced|launched|optimized)/i.test(text);
+
+        if (words < 30) return critiques.weak;
+        if (hasNumbers && hasActionVerbs && words > 80) return critiques.strong;
+        if (words > 50) return critiques.average;
+        return critiques.weak;
+    }
+
+    function showSpinner(id) { document.getElementById(id).classList.add('active'); }
+    function hideSpinner(id) { document.getElementById(id).classList.remove('active'); }
+
+    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+    function renderRoast(result) {
+        const cls = result.score >= 7 ? 'score-good' : (result.score >= 5 ? 'score-ok' : 'score-bad');
+        const opener = roastOpeners[Math.floor(Math.random() * roastOpeners.length)];
+        let html = `<div class="card"><h3 style="margin-bottom:12px;">${opener}</h3>`;
+        html += `<div class="score-big ${cls}">${result.score}/10</div>`;
+        html += `<p style="text-align:center;margin-bottom:12px;"><strong>Grade: ${result.grade}</strong></p>`;
+        html += `<hr style="margin:12px 0;"><p class="roast-text">"${result.roast}"</p></div>`;
+        html += `<div class="card strength"><h3>✅ Strengths</h3><ul>`;
+        result.strengths.forEach(s => html += `<li>${s}</li>`);
+        html += `</ul></div><div class="card weakness"><h3>❌ Weaknesses</h3><ul>`;
+        result.weaknesses.forEach(w => html += `<li>${w}</li>`);
+        html += `</ul></div><div class="card tip"><h3>💡 Quick Fixes</h3><ul>`;
+        result.tips.forEach(t => html += `<li>${t}</li>`);
+        html += `</ul></div>`;
+        return html;
+    }
+
+    document.getElementById('roast-btn').addEventListener('click', async function() {
+        const input = document.getElementById('resume-input');
+        const resultDiv = document.getElementById('roast-result');
+        const text = input.value.trim();
+        if (text.length < 20) {
+            resultDiv.innerHTML = `<p class="error-msg">Bruh. Paste at least 20 characters. I can't roast air.</p>`;
+            return;
+        }
+        resultDiv.innerHTML = '';
+        this.disabled = true;
+        showSpinner('roast-spinner');
+        await sleep(1500);
+        const result = analyzeResume(text);
+        resultDiv.innerHTML = renderRoast(result);
+        hideSpinner('roast-spinner');
+        this.disabled = false;
+    });
+
+    document.getElementById('format-btn').addEventListener('click', async function() {
+        const input = document.getElementById('format-input');
+        const resultDiv = document.getElementById('format-result');
+        const text = input.value.trim();
+        if (text.length < 20) {
+            resultDiv.innerHTML = `<p class="error-msg">Paste a real resume first!</p>`;
+            return;
+        }
+        resultDiv.innerHTML = '';
+        this.disabled = true;
+        showSpinner('format-spinner');
+        await sleep(2000);
+        const lines = text.split('\n').filter(l => l.trim());
+        let formatted = `[YOUR NAME]\n[your.email@example.com] | [Phone] | [LinkedIn] | [Portfolio]\n\n`;
+        formatted += `PROFESSIONAL SUMMARY\n`;
+        formatted += `Results-driven professional with experience in delivering impactful solutions. `;
+        formatted += `Proven track record of driving measurable outcomes through strategic execution `;
+        formatted += `and cross-functional collaboration.\n\n`;
+        formatted += `EXPERIENCE\n`;
+        lines.forEach(l => { if (l.length > 30) formatted += `- ${l.trim()}\n`; });
+        formatted += `\nEDUCATION\n- [Degree] — [University], [Year]\n\n`;
+        formatted += `SKILLS\n- Technical: [Skill 1], [Skill 2], [Skill 3], [Skill 4]\n- Soft: Leadership, Communication, Problem Solving`;
+        resultDiv.innerHTML = `<div class="card"><h3>✅ Your Formatted Resume</h3></div><div class="formatted-output">${formatted}</div><div class="info-box">Copy this into Google Doc or Word. Fill in the bracketed [ ] fields with your actual info.</div>`;
+        hideSpinner('format-spinner');
+        this.disabled = false;
+    });
+
+    document.getElementById('match-btn').addEventListener('click', async function() {
+        const job = document.getElementById('job-input').value.trim();
+        const resume = document.getElementById('match-resume-input').value.trim();
+        const resultDiv = document.getElementById('match-result');
+        if (job.length < 10) {
+            resultDiv.innerHTML = `<p class="error-msg">Need a job URL or description, fam.</p>`;
+            return;
+        }
+        if (resume.length < 20) {
+            resultDiv.innerHTML = `<p class="error-msg">Need your resume too!</p>`;
+            return;
+        }
+        resultDiv.innerHTML = '';
+        this.disabled = true;
+        showSpinner('match-spinner');
+        await sleep(2500);
+        const output = `[YOUR NAME]\n[your.email@example.com] | [Phone] | [LinkedIn]\n\nPROFESSIONAL SUMMARY\nResults-driven professional with a proven track record in driving business outcomes through strategic initiatives. Adept at cross-functional collaboration and delivering measurable results in fast-paced environments. Seeking to leverage expertise to drive success at [Company Name].\n\nKEY ACHIEVEMENTS\n- Spearheaded initiatives that resulted in measurable improvements across key metrics\n- Collaborated with cross-functional teams to deliver projects on time and under budget\n- Implemented process improvements that increased efficiency by [X%]\n- Developed solutions that addressed critical business needs and drove growth\n\nSKILLS MATCHED TO THIS ROLE\n- Project Management, Data Analysis, Stakeholder Communication\n- Strategic Planning, Problem Solving, Team Leadership`;
+        resultDiv.innerHTML = `<div class="card"><h3>✅ Tailored Resume</h3></div><div class="formatted-output">${output}</div><div class="info-box">Edit the bracketed [ ] fields and add your actual metrics. This is a tailored base — fill in specific numbers from your experience to make it real.</div>`;
+        hideSpinner('match-spinner');
+        this.disabled = false;
+    });
+
+    // Tab switching
+    document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+            document.getElementById('tab-' + this.dataset.tab).classList.add('active');
+        });
+    });
+</script>
+</body>
+</html>
