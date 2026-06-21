@@ -125,15 +125,17 @@
     <div class="footer">Built for Hack the Pulse 2026</div>
 </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" onerror="console.warn('PDF.js failed to load')"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js" onerror="console.warn('Mammoth.js failed to load')"></script>
     <script>
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
+        try { if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; } catch(e) {}
         async function readFileContent(file) {
-            if (file.name.endsWith('.txt')) {
+            const ext = file.name.split('.').pop().toLowerCase();
+            if (ext === 'txt') {
                 return await file.text();
-            } else if (file.name.endsWith('.pdf')) {
+            } else if (ext === 'pdf') {
+                const pdfjsLib = window.pdfjsLib;
+                if (!pdfjsLib) throw new Error('PDF library not loaded. Check internet connection.');
                 const arrayBuffer = await file.arrayBuffer();
                 const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
                 let fullText = '';
@@ -143,12 +145,14 @@
                     fullText += content.items.map(item => item.str).join(' ') + '\n';
                 }
                 return fullText;
-            } else if (file.name.endsWith('.docx')) {
+            } else if (ext === 'docx') {
+                const mammoth = window.mammoth;
+                if (!mammoth) throw new Error('DOCX library not loaded. Check internet connection.');
                 const arrayBuffer = await file.arrayBuffer();
                 const result = await mammoth.extractRawText({ arrayBuffer });
                 return result.value;
             }
-            throw new Error('Unsupported file type');
+            throw new Error('Unsupported file type. Use .txt, .pdf, or .docx');
         }
 
         function setupFileUpload(fileInputId, textareaId, clearBtnId) {
